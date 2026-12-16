@@ -5316,7 +5316,7 @@
 
   // ---- unsaved edits kept across a restart (1.53.0, sv3; engine/drafts.py). Each save's draft goes to Save Garage's
   // data folder (POST /api/drafts) a moment after each change, with a copy in this browser's localStorage, under the
-  // save's draftKey (a hash of its scope — the download it was read from; a file on its own keeps the old unscoped key —
+  // save's draftKey (a hash of its scope: the download it was read from; a file on its own keeps the old unscoped key,
   // file name and the bytes the draft is relative to, read_slot). When that very save is
   // open again (after closing Save Garage, an update restart, a reload), the page offers them back: "You have N unsaved
   // changes from <time>", Keep them or Discard. Never for another save or a newer download of it (another key). A draft

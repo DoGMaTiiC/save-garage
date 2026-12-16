@@ -4,7 +4,7 @@ here a moment after each change, and asks for it again when the same save is ope
 or a reload. One file a save under <DATA>/drafts/<key>.json, where the key is the save's draftKey: a hash of the slot's
 scope (for a downloaded save, the download it was read from; a file opened on its own keeps the old unscoped key, so
 the same file reopened keeps its draft), file name and the bytes the draft is relative to (read_slot), so a draft
-only ever comes back in that very download, never for another one or a newer download of it — two downloads of the
+only ever comes back in that very download, never for another one or a newer download of it: two downloads of the
 same unchanged save have the same bytes and the same file name, so without the scope they shared a key and an
 earlier session's draft resurfaced in the later one (#517). Edits saved into the
 save are kept by the save itself; the page drops a
