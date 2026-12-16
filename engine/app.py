@@ -3811,7 +3811,7 @@ def read_slot(name, top, standalone=False):
             'dir': str(top), 'account': sfo['_account'], 'items': info['items'], 'ledger': info['ledger'], 'ammo': ammo,
             'size': len(data), 'sizeLimit': savedit.AUTOSAVE_MAX if name == savedit.AUTOSAVE_FILE else None,
             'savedAt': savetimes.from_params(sfo.get('PARAMS')), 'modified': False, 'changes': [], 'applied': None,
-            'draftKey': drafts.key_for(name, data)}     # which save the page's unsaved edits belong to (drafts.py)
+            'draftKey': drafts.key_for(name, data, '' if standalone else str(top))}     # which save the page's unsaved edits belong to (drafts.py)
 
 
 def draft_store():
@@ -7637,6 +7637,17 @@ def job_recover(name, selection_id, data):
                 'from': hashlib.sha256(str(sess).encode()).hexdigest()[:24], 'slot': name, 'created': round(time.time(), 3)}),
                 encoding='utf-8')
             dest.rename(final)
+            for s in slots:       # draft keys are scoped by folder (#517): after the rename their folder moved,
+                if not s.get('decrypt') and s.get('inner'):   # so recompute them from the final paths, or the
+                    p = final / 'dec' / s['file'] / s['inner']   # after-restart key would orphan the draft
+                    if p.is_file():
+                        s['draftKey'] = drafts.key_for(s['file'], p.read_bytes(), str(final / 'dec' / s['file']))
+            for r in STATE.get('removedSaves') or []:
+                s = r.get('slot')
+                if s and not s.get('decrypt') and s.get('inner'):
+                    p = final / 'dec' / s['file'] / s['inner']
+                    if p.is_file():
+                        s['draftKey'] = drafts.key_for(s['file'], p.read_bytes(), str(final / 'dec' / s['file']))
             DECRYPTS['moved'][str(sess)] = str(final)
             remember_recovery(final)
             CACHE.clear()

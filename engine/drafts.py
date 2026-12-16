@@ -2,8 +2,12 @@
 after closing Save Garage). The page sends each save's draft (what it wants the save to look like, before Save edits)
 here a moment after each change, and asks for it again when the same save is open after a restart, an update restart
 or a reload. One file a save under <DATA>/drafts/<key>.json, where the key is the save's draftKey: a hash of the slot's
-file name and the bytes the draft is relative to (read_slot), so a draft only ever comes back for that very save, never
-for another one or a newer download of it. Edits saved into the save are kept by the save itself; the page drops a
+scope (for a downloaded save, the download it was read from; a file opened on its own keeps the old unscoped key, so
+the same file reopened keeps its draft), file name and the bytes the draft is relative to (read_slot), so a draft
+only ever comes back in that very download, never for another one or a newer download of it — two downloads of the
+same unchanged save have the same bytes and the same file name, so without the scope they shared a key and an
+earlier session's draft resurfaced in the later one (#517). Edits saved into the
+save are kept by the save itself; the page drops a
 draft once nothing in it is left unsaved. Nothing here is a credential: a draft is the edit picks, and a key or token
 name in it is left out anyway."""
 import hashlib
@@ -25,9 +29,11 @@ class DraftError(ValueError):
     pass
 
 
-def key_for(name, data):
-    """The draftKey of a save: its slot file name and the bytes its edits are made against."""
-    return hashlib.sha256(name.encode('utf-8') + b'\0' + data).hexdigest()[:32]
+def key_for(name, data, scope=''):
+    """The draftKey of a save: its scope (the folder it was read from), file name and the bytes its edits are
+    made against. No scope keeps the old key (file name + bytes only)."""
+    head = (str(scope).encode('utf-8') + b'\0') if scope else b''
+    return hashlib.sha256(head + name.encode('utf-8') + b'\0' + data).hexdigest()[:32]
 
 
 def _clean(v, depth=0):

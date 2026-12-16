@@ -3060,9 +3060,10 @@ is no longer read.
 
 ## Unsaved edits kept across a restart (1.53.0)
 
-Each slot in `GET /api/state` carries `draftKey`: 32 hex characters, a hash of the slot's file name and the bytes its
-edits are made against (`read_slot`). The page keeps each save's draft (its edits before **Save edits**) under that key,
-so it never comes back for another save, or for a newer download or copy of the same save.
+Each slot in `GET /api/state` carries `draftKey`: 32 hex characters, a hash of the slot's scope (for a downloaded save, the
+download it was read from; a file opened on its own keeps the older unscoped key), file name and the bytes its edits are
+made against (`read_slot`). The page keeps each save's draft (its edits before **Save edits**) under that key, so it never
+comes back for another save or another download of the same save; the same file opened on its own keeps its draft.
 
 - `GET /api/drafts?keys=k1,k2` returns `{"drafts": {key: {"key", "file", "at", "count", "stunts", "draft"}}}` for the
   keys of saves open now that have a draft kept.
